@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const h1 = document.createElement('h1');
+    h1.textContent = '2초후 사라질 문서 객체';
+    h1.style.color = 'white';
+    h1.style.backgroundColor = 'black';
+    h1.style.textAlign = 'center';
+    document.body.appendChild(h1);
+    setTimeout(() => {
+        const h1 = document.querySelector('h1');
+        document.body.removeChild(h1);
+    }, 2000);
+});
+</script>
+<body>
+    
+</body>
+</html>

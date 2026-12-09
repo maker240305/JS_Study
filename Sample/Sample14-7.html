@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>onwheel</title>
+  <script>
+    // 원본 크기와 최소/최대 크기를 저장할 전역 변수
+    let originW, originH, minW, maxW;
+
+    window.onload = function () {
+      const img = document.getElementById("targetImg");
+   
+      // 최소 70%, 최대 170%
+      minW = img.width * 0.5;
+      minH = img.height * 0.5;
+      maxW = img.width * 2.0;
+      maxH = img.height * 2.0;
+    };
+
+    function controlImageSize(e, img) {
+      e.preventDefault(); // 이전의 기본기능 방지
+
+      let mySize = document.getElementById("size");
+    //   let newWidth, newHeight;
+
+      if (e.wheelDelta > 0) {
+        // 휠을 위로 → 5% 축소
+        img.width  -= img.width * 0.05;
+        img.height -= img.height * 0.05;
+      } else {
+        // 휠을 아래로 → 5% 확대
+        img.width  += img.width * 0.05;
+        img.height += img.height * 0.05;
+      }
+
+      // 최소·최대 범위 체크 (50% ~ 200%)
+      if (img.width < minW) {
+        img.width = minW;
+        img.height = minH;
+      }
+      if (img.width > maxW) {
+        img.width = maxW;
+        img.height = maxH;
+      }
+
+      mySize.innerHTML = img.width + " x " + img.height;
+    }
+  </script>
+</head>
+<body>
+  <h3>마우스 휠을 이용한 이미지 확대/축소</h3>
+  <hr>
+  <p>이미지 위에 휠을 위로 굴리면 이미지가 축소되고
+     아래로 굴리면 이미지가 확대됩니다.</p>
+  <p id="size">이미지 크기 </p><br>
+
+  <!-- id 추가 -->
+  <img id="targetImg"
+       src="media/img7.png"
+       width="400"
+       height="300"
+       onwheel="controlImageSize(event, this)">
+</body>
+</html>

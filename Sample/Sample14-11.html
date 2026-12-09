@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>사이트 접속</title>
+  <script>
+    function loadSite(select) {
+      
+      let index = select.selectedIndex;
+      let site = select.options[index].value;
+
+      window.newWin = window.open(
+        site,
+        "newWin",
+        "left=400,top=300,width=800,height=500"
+      );
+    }
+  </script>
+</head>
+<body>
+  <h3>옵션 선택으로 사이트 접속</h3>
+  <hr>
+  <form>
+    <p>접속할 사이트</p>
+    <select onchange="loadSite(this)">
+      <option value="">-- 사이트를 선택하세요 --</option>
+      <option value="https://www.naver.com">네이버</option>
+      <option value="https://www.google.com">구글</option>
+      <option value="https://www.oracle.com">오라클</option>
+    </select>
+  </form>
+</body>
+</html>

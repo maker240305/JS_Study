@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>setTimeout()/clearTimeout()</title>
+<style>
+  div {
+    display: inline-block;
+    width: 12em;
+    border: 2px solid gray;
+    border-radius: 8px;
+    background-color: aliceblue;
+    font-size: 1.2em;
+    margin-top: 7px;
+    padding: 0.5em;
+    text-align: center;
+  }
+  h3 { margin-left : 2em;}
+</style>
+<script>
+
+  function updateClock() {
+    const now = new Date();
+
+    // 요일 배열
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    const yoil = days[now.getDay()] + '요일';
+
+    // 날짜 문자열 (yyyy-mm-dd 형식)
+    const year  = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0'); 
+    const date  = String(now.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${date}`;
+
+    // 시각 문자열 (시:분:초)
+    const timeStr = now.toLocaleTimeString();
+
+    const clockDiv = document.getElementById("clock");
+    clockDiv.innerHTML = `${dateStr} (${yoil})<br>${timeStr}`;
+
+    // 1초 후에 다시 호출
+    setTimeout(updateClock, 1000);
+  }
+</script>
+</head>
+<body onload="updateClock()">
+  <h3>날짜, 요일, 시계 만들기</h3>
+  <hr>
+  <div id="clock"></div>
+</body>
+</html>

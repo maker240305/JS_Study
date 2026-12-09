@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>회원 정보 입력</title>
+    <style>
+        @import url('css/myStyle.css');
+    </style>
+</head>
+
+<body>  
+    <h2>회원 정보 입력</h2>
+    <form id="memberForm" name="info" action="#">
+        <div class="field-row">
+            <label for="userId">아이디</label>
+            <input type="text" id="userId" name="userId">
+            <span id="userIdError" class="error-msg"></span>
+        </div>
+
+        <div class="field-row">
+            <label for="userPw">비밀번호</label>
+            <input type="password" id="userPw" name="userPw">
+            <span id="userPwError" class="error-msg"></span>
+        </div>
+
+        <div class="field-row jumin-inputs">
+            <label>주민등록번호</label>
+            <input type="text" id="jumin1" maxlength="6"> -
+            <input type="password" id="jumin2" maxlength="1"> xxxxxx
+            <span id="juminError" class="error-msg"></span>
+        </div>
+
+        <div class="field-row">
+            <label for="tel">전화번호</label>
+            <input type="text" id="tel" name="tel" placeholder="숫자만 입력"
+            onkeydown="formatTel(this.value, event)">
+            // 탭키를 누르면 포맷 적용
+            <span id="telError" class="error-msg"></span>
+        </div>
+
+        <div class="field-row">
+            <label for="addr">주소</label>
+            <input type="text" id="addr" name="addr" size="40">
+            <span id="addrError" class="error-msg"></span>
+        </div>
+
+        <div class="field-row">
+            <button type="submit"> 제출 </button>
+            <button type="reset"> 초기화 </button>
+        </div>
+    </form>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('memberForm');
+
+        const userId = document.getElementById('userId');
+        const userPw = document.getElementById('userPw');
+        const jumin1 = document.getElementById('jumin1');
+        const jumin2 = document.getElementById('jumin2');
+        const tel = document.getElementById('tel');
+        tel.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // 전화번호 칸에서는 Enter로 폼이 제출되는 것을 막음
+                formatTel();
+            }
+        });
+
+
+
+        const userIdError = document.getElementById('userIdError');
+        const userPwError = document.getElementById('userPwError');
+        const juminError = document.getElementById('juminError');
+        const telError = document.getElementById('telError');
+        // 정규표현식 패턴 정의
+        // 아이디: 소문자 1개 이상, 숫자 1개를 포함한 5자 이상
+        const idPattern = /^(?=.*[a-z])(?=.*\d).{5,}$/;
+
+        // 비밀번호: 영문 1개 이상, 숫자 1개 이상, 특수문자 1개 이상, 8자 이상
+        const pwPattern = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+        // 주민번호 앞자리: 숫자 6자리
+        const jumin1Pattern = /^\d{6}$/;
+
+        // 주민번호 뒷자리 첫 글자: 1~4
+        const jumin2Pattern = /^[1-4]$/;
+
+        // 전화번호: 02-123-4567, 010-1234-5678 등
+        const telPattern = /^\d{2,3}-\d{3,4}-\d{4}$/;
+
+        // 입력 도중에는 "그 필드"의 에러만 지우기 (검사는 submit에서만)
+        [userId, userPw, jumin1, jumin2, tel].forEach(input => {
+            input.addEventListener('input', () => {
+                clearFieldError(input);
+            });
+        });
+
+        // 전화번호 숫자만 입력해도 하이픈 넣어주는 함수 (submit 시에만 사용)
+        function formatTel(value, event) {
+            const digits = value.replace(/\D/g, ''); // 숫자만 추출
+            if (event && event.key === 'Tab') {
+                return formatTel(value);
+            }
+
+            if (digits.length === 11) {            // 01012345678 → 010-1234-5678
+                return digits.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+            } else if (digits.length === 10) {     // 0212345678, 0311234567 등
+                return digits.replace(/(\d{2,3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+            } else {
+                return value; // 길이가 이상하면 그냥 둔다
+            }
+        }
+
+        form.addEventListener('submit', (event) => {
+            let hasError = false;
+            let firstInvalidInput = null; // 첫 번째 잘못된 입력 필드
+
+            // 전화번호는 먼저 포맷을 맞춰 놓고 검사
+            tel.value = formatTel(tel.value);
+
+            // 혹시 앞뒤로 공백이 있을 수 있으니 제거
+            const idVal = userId.value.trim();
+            const pwVal = userPw.value.trim();
+            const j1Val = jumin1.value.trim();
+            const j2Val = jumin2.value.trim();
+            const telVal = tel.value.trim();
+
+            // 에러 표시
+            function setError(inputEl, msgEl, message) {
+                msgEl.textContent = message;
+                inputEl.classList.add('error-focus'); 
+                // classList 사용하여 CSS로 스타일링 가능 
+            }
+            // 1) 아이디 검사
+            if (!idPattern.test(idVal)) {
+                hasError = true;
+                setError(
+                    userId,
+                    userIdError,
+                    '아이디는 소문자, 숫자를 포함하여 5자 이상이어야 합니다.'
+                );
+                if (!firstInvalidInput) firstInvalidInput = userId;
+            } else {  // 아이디가 올바르면 에러 삭제
+                clearFieldError(userId);
+            }
+
+            // 2) 비밀번호 검사
+            if (!pwPattern.test(pwVal)) {
+                hasError = true;
+                setError(
+                    userPw,
+                    userPwError,
+                    '비밀번호는 영문, 숫자, 특수문자를 모두 포함하여 8자 이상이어야 합니다.'
+                );
+                if (!firstInvalidInput) firstInvalidInput = userPw;
+            } else {
+                clearFieldError(userPw);
+            }
+
+            // 3) 주민등록번호 앞자리
+            if (!jumin1Pattern.test(j1Val)) {
+                hasError = true;
+                setError(
+                    jumin1,
+                    juminError,
+                    '주민등록번호 앞자리는 숫자 6자리여야 합니다.'
+                );
+                if (!firstInvalidInput) firstInvalidInput = jumin1;
+            } else {
+                // 앞자리가 올바르면 주민 에러메시지는 일단 지움
+                clearJuminErrorIfBothOk();
+            }
+
+            // 4) 주민등록번호 뒷자리 첫 글자 (1~4)
+            if (!jumin2Pattern.test(j2Val)) {
+                hasError = true;
+                setError(
+                    jumin2,
+                    juminError,
+                    '주민등록번호 뒷자리의 첫 숫자는 1~4 중 하나여야 합니다.'
+                );
+                if (!firstInvalidInput) firstInvalidInput = jumin2;
+            } else {
+                clearJuminErrorIfBothOk();
+            }
+
+            // 5) 전화번호 검사
+            if (!telPattern.test(telVal)) {
+                hasError = true;
+                setError(
+                    tel,
+                    telError,
+                    '전화번호는 010-0000-0000 형식이 되도록 입력해야 합니다.'
+                );
+                if (!firstInvalidInput) firstInvalidInput = tel;
+            } else {
+                clearFieldError(tel);
+            }
+
+            if (hasError) {
+                event.preventDefault();
+                firstInvalidInput.focus();
+                firstInvalidInput.select();
+            }
+            // hasError가 false면 정상 submit (action="#"라면 새로고침만 됨)
+        });
+
+        // 주민번호는 앞/뒤가 한 span(juminError)을 같이 쓰므로,
+        // 둘 다 올바른 경우에만 에러 삭제
+        function clearJuminErrorIfBothOk() {
+            const j1Ok = jumin1Pattern.test(jumin1.value.trim());
+            const j2Ok = jumin2Pattern.test(jumin2.value.trim());
+            if (j1Ok && j2Ok) {
+                jumin1.classList.remove('error-focus');
+                jumin2.classList.remove('error-focus');
+                juminError.textContent = '';
+            }
+        }
+
+        // 특정 필드의 에러만 지우기
+        function clearFieldError(inputEl) {
+            inputEl.classList.remove('error-focus');
+
+            if (inputEl === userId) {
+                userIdError.textContent = '';
+            } else if (inputEl === userPw) {
+                userPwError.textContent = '';
+            } else if (inputEl === jumin1 || inputEl === jumin2) {
+                // 주민번호는 둘 다 같이 쓰는 메시지이므로,
+                // 둘 다 유효할 때만 전체 삭제 (위의 clearJuminErrorIfBothOk가 실제로 처리)
+                clearJuminErrorIfBothOk();
+            } else if (inputEl === tel) {
+                telError.textContent = '';
+            }
+        }
+    });
+</script>
+</body>
+</html>

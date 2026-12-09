@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>띠와 행운의 색 & 랜덤 색 팔레트</title>
+  <style>
+    @import url('css/color.css');
+   .section {
+      margin-bottom: 30px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>띠와 행운의 색 & 랜덤 색 팔레트</h1>
+
+  <!-- 1. 띠 + 행운의 색 섹션 -->
+  <div class="section">
+    <h2>1. 출생 연도로 띠와 행운의 색 알아보기</h2>
+    <label for="yearInput">태어난 연도:</label>
+    <input type="number" id="yearInput" placeholder="예: 1999" min="1900" max="2100">
+    <button id="checkBtn">확인</button>
+    <span id="yearError" class="error-msg"></span>
+
+    <div id="zodiacResult"></div>
+    <div id="luckyColorBox"></div>
+  </div>
+
+  <!-- 2. 랜덤 색 팔레트 섹션 -->
+  <div class="section">
+    <h2>2. 16개의 랜덤한 색 팔레트</h2>
+    <button id="paletteBtn">팔레트 새로 만들기</button>
+    <div id="palette"></div>
+  </div>
+
+  <script>
+    // 1) 띠와 행운의 색에 사용할 배열
+    const ties = ['원숭이띠', '닭띠', '개띠', '돼지띠', '쥐띠', '소띠',
+                  '범띠', '토끼띠', '용띠', '뱀띠', '말띠', '양띠'];
+    const colors = ['red', 'orange', 'yellow', 'green', 'blue', 'navy',
+                    'purple', 'pink', 'brown', 'gray', 'white', 'black'];
+
+    const yearInput     = document.getElementById('yearInput');
+    const checkBtn      = document.getElementById('checkBtn');
+    const yearError     = document.getElementById('yearError');
+    const zodiacResult  = document.getElementById('zodiacResult');
+    const luckyColorBox = document.getElementById('luckyColorBox');
+
+    const paletteBtn = document.getElementById('paletteBtn');
+    const paletteDiv = document.getElementById('palette');
+
+    // 랜덤 색 생성 함수
+    function newColor() {
+      let r = Math.floor(Math.random() * 256);
+      let g = Math.floor(Math.random() * 256);
+      let b = Math.floor(Math.random() * 256);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    // 출생 연도 → 띠 + 행운의 색 계산 & 출력
+    checkBtn.addEventListener('click', () => {
+      const year = parseInt(yearInput.value.trim(), 10); // 10진수로 변환
+
+      // 간단한 입력 검증
+      if (isNaN(year) || year < 1900 || year > 2100) {
+        yearError.textContent = '1900~2100 사이의 연도를 정확히 입력하세요.';
+        zodiacResult.textContent = '';
+        luckyColorBox.style.backgroundColor = '';
+        luckyColorBox.textContent = '';
+        currentLuckyColor = null;
+        return;
+      } else {
+        yearError.textContent = '';
+      }
+
+      const rest = year % 12;
+      const zodiac = ties[rest];  // 띠 계산
+      const colorName = colors[rest];  // 행운의 색 계산
+
+      zodiacResult.innerHTML =
+        `<h3>${year}년에 태어난 당신의 띠는 <strong>${zodiac}</strong>입니다.</h3>`;
+
+      luckyColorBox.style.backgroundColor = colorName;
+      luckyColorBox.style.color =
+        (colorName === 'yellow' || colorName === 'white') ? '#000' : '#fff';
+      luckyColorBox.textContent = `행운의 색은 ${colorName} 입니다.`;
+
+    
+    });
+
+    // 16개의 랜덤 색 팔레트 출력
+    function buildPalette() {
+      paletteDiv.innerHTML = ''; // 기존 것 지우기
+
+      for (let i = 0; i < 16; i++) {
+        const div = document.createElement('div');
+        div.className = 'color-box';
+
+        // 기본은 랜덤 색
+        let bg = newColor();
+        div.style.backgroundColor = bg;
+        div.textContent = bg;
+      
+        paletteDiv.appendChild(div);
+      }
+    }
+
+    // 버튼 클릭 시 팔레트 새로 만들기
+    paletteBtn.addEventListener('click', buildPalette);
+
+    // 페이지 처음 열릴 때 기본 팔레트 한 번 생성
+    buildPalette();
+  </script>
+</body>
+</html>

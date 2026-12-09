@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    input[type="text"] {
+      width: 200px;
+      margin-bottom: 10px;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h3>100점 짜리 인생을 위한 단어 구하기</h3>
+  <hr>
+  <form>
+    <label for="word">단어 입력:</label>
+    <input type="text" id="word" name="word">
+    <input id = "submit" type="button" value="제출"><br>
+
+    <label for="result">결과 점수:</label>
+    <input type="text" id="result" name="result">
+  </form>
+
+  <script>
+    const button = document.querySelector('#submit');
+    const wordInput = document.getElementById('word');
+    const resultInput = document.getElementById('result');
+
+    // 버튼 클릭 시 동작
+    function calcScore() {
+      let words = wordInput.value.toLowerCase();
+      let total = 0;
+
+      for (let j = 0; j < words.length; j++) {
+        total += words.charCodeAt(j) - 96;
+      }
+
+      resultInput.value = `${total}점`;
+
+      // 짝수면 yellow, 홀수면 gray
+      if (total % 2 === 0) {
+        document.body.style.backgroundColor = 'yellow';
+      } else {
+        document.body.style.backgroundColor = 'gray';
+      }
+    }
+
+    button.addEventListener('click', calcScore);
+
+    // 엔터를 눌렀을 때도 버튼과 같은 동작
+    wordInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault(); // 폼 기본 제출 방지
+        button.click();         // 버튼 클릭 강제 실행
+      }
+    });
+  </script>
+</body>
+</html>

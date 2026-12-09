@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이벤트</title>
+    <style>
+        body {
+            font: 14px Malgun Gothic, "맑은고딕", sans-serif;
+        }
+        .zoomBtnZone {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <button onclick="openTextFile()">Open</button><br><br>
+    <p class="zoomBtnZone">
+        <button class="zoomOutBtn">-</button>
+        <button class="originBtn">100%</button>
+        <button class="zoomInBtn">+</button>
+    </p>
+    <p class="fontSize">14px</p>
+    <div id="output">...</div>
+
+    <script>
+        function openTextFile() {
+            let input = document.createElement("input");
+            input.type = "file";
+            input.accept = "text/plain";
+            input.onchange = function (event) {
+                let file = event.target.files[0];
+                let reader = new FileReader();
+                reader.onload = function () {
+                    document.getElementById("output").innerText = reader.result;
+                };
+                reader.readAsText(file, "utf8");
+            };
+            input.click();
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let baseFontSize = 14;
+            const defaultFontSize = 14;
+
+            function updateOriginBtnText() {
+                let percent = Math.round((baseFontSize / defaultFontSize) * 100);
+                document.querySelector(".originBtn").innerText = percent + "%";
+            }
+
+            function zoomInOut(event) {
+                if (event.target.classList.contains("zoomOutBtn")) {
+                    if (baseFontSize <= 8) return;
+                    baseFontSize--;
+                } else if (event.target.classList.contains("zoomInBtn")) {
+                    if (baseFontSize >= 30) return;
+                    baseFontSize++;
+                } else if (event.target.classList.contains("originBtn")) {
+                    baseFontSize = defaultFontSize;
+                }
+                document.querySelector(".fontSize").innerText = baseFontSize + "px";
+                document.getElementById("output").style.fontSize = baseFontSize + "px";
+                updateOriginBtnText();
+            }
+
+            document.querySelectorAll(".zoomBtnZone button").forEach(button => {
+                button.addEventListener("click", zoomInOut);
+            });
+
+            // 초기 상태로 OriginBtn 텍스트 설정
+            updateOriginBtnText();
+        });
+    </script>
+</body>
+</html>
